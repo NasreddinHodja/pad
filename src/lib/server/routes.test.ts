@@ -151,10 +151,10 @@ describe('requests', () => {
   });
 
   test('a claimed root is 409 to the next claim', async () => {
-    await claimed('taken');
+    await claimed('claimed-twice');
     const { status } = await call(auth.POST, {
       method: 'POST',
-      params: { root: 'taken', action: 'claim' },
+      params: { root: 'claimed-twice', action: 'claim' },
       body: JSON.stringify({ salt: b64(16), argon2: ARGON2, auth: b64(32), sealedKey: b64(60) })
     });
     expect(status).toBe(409);
@@ -482,12 +482,12 @@ describe('quotas', () => {
   });
 
   test('a root past its pad count is 413', async () => {
-    const cookies = await claimed('many');
+    const cookies = await claimed('many-pads');
     for (let i = 0; i < ROOT_PADS; i++) {
-      expect((await save('many', cookies, 1)).status).toBe(200);
+      expect((await save('many-pads', cookies, 1)).status).toBe(200);
       later(100);
     }
-    expect((await save('many', cookies, 1)).status).toBe(413);
+    expect((await save('many-pads', cookies, 1)).status).toBe(413);
   });
 
   test("only new bytes count toward an address's day", async () => {
